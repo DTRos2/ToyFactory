@@ -49,9 +49,14 @@
 | `state` | `glr_state_machine` (상태 머신) |
 | `line` | `glr_line_tracer` (라인 검출·PID) |
 | `station` | `glr_station` (ArUco 스테이션 인식) |
-| `perception` | `glr_perception` (YOLO 사람·정지 표지판) |
+| `drive` | `glr_drive_control` (PID, 속도 프로파일) |
+| `lidar` | `glr_lidar` (라이다 경로 검사, YOLO 결합) |
+| `safety` | `glr_safety_gate` (LIMO 안전 관문) |
+| `yolo` | `glr_yolo` (YOLO 사람·장애물·정지 표지판) |
 | `arm` | `glr_arm` (로봇팔 MoveIt·RL 정책 실행) |
-| `bringup` | `glr_bringup` (launch, `sim.yaml`/`real.yaml`/`zones.yaml`) |
+| `conveyor` | `glr_conveyor` (컨베이어) |
+| `voice` | `glr_voice` (음성 안내) |
+| `bringup` | `glr_bringup` (launch, `sim.yaml`/`real.yaml`/`zones.yaml`/`layout.yaml`) |
 | `unity` | `unity/` (시뮬레이션 씬·C# 스크립트) |
 | `rl` | `unity/ml-agents/` (강화학습 설정·학습 결과) |
 | `scenarios` | `scenarios/` (자동 회귀 테스트, 가짜 퍼블리셔) |

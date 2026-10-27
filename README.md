@@ -35,15 +35,31 @@ gesture-logistics-robot/
 │   ├── data/                     #   수집 데이터 (git 제외)
 │   └── models/                   #   MediaPipe 모델, 학습한 분류기 (git 제외)
 │
-├── ros/                          # ROS 패키지 (PC 2, PC 3)                                           [예정]
-│   ├── limo_msgs/                #   커스텀 메시지 (HandAction, CargoEvent, LineError, StateEvent ...)
-│   ├── limo_state_machine/       #   상태 머신 (C++) - 우선순위 판단, /cmd_vel·/arm_command 발행
-│   ├── limo_line_tracer/         #   라인 검출 + PID 조향 (C++)
-│   ├── limo_station/             #   ArUco 마커 스테이션 인식, 정지 위치 추정 (C++)
-│   ├── limo_gesture/             #   손동작 노드 - gesture/ 패키지를 감싸 /hand_action 발행 (Python)
-│   ├── limo_yolo/                #   사람·정지 표지판 감지 (Python)
-│   ├── limo_arm/                 #   로봇팔 제어 - MoveIt / 강화학습 정책 (Python)
-│   └── limo_bringup/             #   launch 파일, 파라미터 (sim.yaml, real.yaml, zones.yaml)
+├── ros/                          # ROS 패키지 (PC 2, PC 3, LIMO)                                     [예정]
+│   ├── glr_msgs/                 #   커스텀 메시지·서비스
+│   │   ├── msg/                  #     HandAction, CargoEvent, LineError, StationMarker, Detection(Array),
+│   │   │                         #     Obstacle(Array), StateEvent, RobotStatus, PerceptionStats, ArmCommand,
+│   │   │                         #     ArmStatus, VoiceEvent, SafetyGateStatus, ConveyorCommand, ConveyorStatus
+│   │   └── srv/                  #     Unity 시뮬레이션 제어 (SimReset, SetLimoPose, SpawnObject, RemoveObject,
+│   │                             #     SetLight, SetLineVisible, MoveMarker, SetItem)
+│   ├── glr_bringup/              #   실행 파일과 설정 (코드 없음)
+│   │   ├── launch/               #     limo / pc2 / pc3 / sim .launch.py
+│   │   └── config/               #     sim.yaml, real.yaml, zones.yaml, layout.yaml (Unity도 읽음)
+│   ├── glr_state_machine/        #   두뇌 (C++) - 상태 전이, 우선순위, 음성 안내 반복 제한
+│   │   ├── include/ src/ config/ test/
+│   ├── glr_drive_control/        #   주행 제어 라이브러리 (C++, 노드 없음) - PID, 속도 프로파일, 서행 구역
+│   ├── glr_line_tracer/          #   라인 검출 (C++ component) - 압축 영상 디코드, error·found·fail_ratio
+│   ├── glr_station/              #   ArUco 인식 (C++ component) - 탐색/추적 모드, x·y·yaw 추정, 카메라 캘리브레이션
+│   ├── glr_lidar/                #   라이다 경로 검사, YOLO + 라이다 결합 (C++)
+│   ├── glr_safety_gate/          #   LIMO 안전 관문 (C++) - 워치독 0.3초, 근접 정지, 속도를 줄이기만 함
+│   ├── glr_arm/                  #   로봇팔 적재 (C++) - MoveIt / RL(ONNX Runtime) 방식 선택, 집기·놓기, A↔B 왕복
+│   │   └── models/               #     reach_policy.onnx (ML-Agents 학습 결과)
+│   ├── glr_conveyor/             #   컨베이어 (C++, Unity 전용) - 실물용 fake_item_ready 포함
+│   ├── glr_gesture/              #   손동작·하역 노드 (Python) - gesture/ 패키지를 감싸 /hand_action 발행
+│   │   └── glr_gesture/          #     gesture_node.py, cargo_tracker.py, stats.py
+│   ├── glr_yolo/                 #   안전 인식 (Python) - 사람·장애물·정지 표지판, 경로 영역 판정
+│   │   └── models/               #     가중치 (git 제외)
+│   └── glr_voice/                #   음성 안내 (C++) - 이벤트별 WAV를 aplay로 재생, TTS로 WAV 미리 생성
 │
 ├── unity/                        # Unity 6.6 시뮬레이션 (PC 1)                                       [예정]
 │   ├── Assets/

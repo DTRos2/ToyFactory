@@ -169,14 +169,19 @@ git branch -d feature/postwo-gesture-recognition
 
 | 패키지 | 역할 | 언어 | 실행 PC |
 |---|---|---|---|
-| `glr_msgs` | `HandAction`, `CargoEvent`, `LineError`, `StationMarker`, `DetectionArray`, `ArmCommand`, `ArmStatus`, `StateEvent`, `RobotStatus`, `PerceptionStats` | msg | 공통 |
-| `glr_state_machine` | 상태 머신. `/cmd_vel`·`/arm_command`를 발행하는 유일한 패키지 | C++ | PC 2 |
-| `glr_line_tracer` | 라인 검출, `/line_error` 발행 | C++ | PC 2 |
-| `glr_station` | ArUco 스테이션 인식, 정지 위치 추정 | C++ | PC 2 |
-| `glr_gesture` | 손동작 노드. `gesture/hand_gesture` 라이브러리를 감싸 `/hand_action`·`/cargo_event` 발행 | Python | PC 3 |
-| `glr_perception` | YOLO 사람·정지 표지판 감지 | Python | PC 3 |
-| `glr_arm` | 로봇팔 제어 (MoveIt, 강화학습 정책) | Python | PC 2 |
-| `glr_bringup` | launch 파일, 파라미터(`sim.yaml`, `real.yaml`, `zones.yaml`) | launch | 공통 |
+| `glr_msgs` | 커스텀 msg 17종(`HandAction`, `CargoEvent`, `LineError`, `StationMarker`, `Detection(Array)`, `Obstacle(Array)`, `StateEvent`, `RobotStatus`, `PerceptionStats`, `ArmCommand`, `ArmStatus`, `VoiceEvent`, `SafetyGateStatus`, `ConveyorCommand`, `ConveyorStatus`)와 Unity 시뮬레이션 제어 srv 8종 | msg/srv | 공통 |
+| `glr_bringup` | launch 파일(`limo`/`pc2`/`pc3`/`sim`), 파라미터(`sim.yaml`, `real.yaml`, `zones.yaml`, `layout.yaml`). 코드 없음 | launch | 공통 |
+| `glr_state_machine` | 상태 머신. 상태 전이·우선순위 판단 | C++ | PC 2 |
+| `glr_drive_control` | 주행 제어 라이브러리(PID, 속도 프로파일, 서행 구역). 노드 없음 | C++ | PC 2 |
+| `glr_line_tracer` | 라인 검출, `/line_error` 발행 (component) | C++ | PC 2 |
+| `glr_station` | ArUco 스테이션 인식, 정지 위치 추정 (component) | C++ | PC 2 |
+| `glr_lidar` | 라이다 경로 검사, YOLO 박스와 라이다 거리 결합 | C++ | PC 2 |
+| `glr_safety_gate` | LIMO 안전 관문. 워치독·근접 정지, 속도를 줄이기만 함 | C++ | LIMO |
+| `glr_arm` | 로봇팔 적재 (MoveIt, 강화학습 ONNX 정책) | C++ | PC 2 |
+| `glr_conveyor` | 컨베이어 (Unity 전용, 실물용 `fake_item_ready` 포함) | C++ | 시뮬레이션 |
+| `glr_gesture` | 손동작·하역 노드. `gesture/hand_gesture` 라이브러리를 감싸 `/hand_action`·`/cargo_event` 발행 | Python | PC 3 |
+| `glr_yolo` | YOLO 사람·장애물·정지 표지판 감지, 경로 영역 판정 | Python | PC 3 |
+| `glr_voice` | 음성 안내. 이벤트별 WAV 재생 | C++ | PC 2 |
 
 ROS와 무관한 Python 라이브러리(`gesture/hand_gesture`)는 `glr_` 접두를 붙이지 않는다.
 
