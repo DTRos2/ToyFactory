@@ -39,6 +39,21 @@ export FR5_IP=192.168.57.2        # 또는 실행할 때마다 --ip 로 지정
 
 SDK 폴더의 `libfairino.so`, `libfairino.so.2`가 심볼릭 링크가 아니라 글자만 든 파일이면 링크 오류가 난다. CMake가 실제 라이브러리(`libfairino.so.X.Y.Z`)를 찾아 `build/sdklib/`에 링크를 새로 만들어 쓰므로 SDK 폴더는 고치지 않아도 된다.
 
+## Unity에서 실물 관절 움직임 보기
+
+FR5에 접속할 수 있는 ROS 2 PC에서 위 SDK 경로를 사용해 ROS 브리지를 빌드한다.
+
+```bash
+source /opt/ros/humble/setup.bash
+cmake -S . -B build -DBUILD_FR5_ROS_BRIDGE=ON -DFAIRINO_SDK_DIR=~/fairino_course/ros2_ws/src/frcobot_ros2/fairino_hardware_v3_9_7/libfairino
+cmake --build build --target fr5_joint_state_publisher
+./build/fr5_joint_state_publisher --ip 192.168.57.2
+```
+
+브리지는 실물 관절 각도를 읽어 `/fr5/joint_states`에 `sensor_msgs/msg/JointState`로 발행한다. 관절 이름은 Unity URDF와 같은 `j1`~`j6`이고 위치 단위는 라디안이다.
+
+`SampleScene`의 `fr5v6`는 Unity가 연결한 ROS-TCP-Endpoint를 통해 이 토픽을 구독한다. 엔드포인트를 LIMO에서 실행하고 브리지를 별도 PC에서 실행한다면 양쪽이 같은 ROS 도메인에 있고 `ROS_LOCALHOST_ONLY`가 0이거나 설정되지 않아야 한다. ROS에서 `ros2 topic echo /fr5/joint_states --once`로 발행을 확인하고, Unity Play 모드에서 `FR5: first joint state received` 로그를 확인한다.
+
 ## 규칙
 
 - 로봇과 통신하는 코드는 C++로 쓴다 (Python 금지).
