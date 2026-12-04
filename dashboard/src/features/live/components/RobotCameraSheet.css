@@ -1,0 +1,4 @@
+/* 영상 칸은 남는 높이를 채우고, 영상은 잘리지 않게 전체를 보여 줍니다. */
+.cam .vid { position: relative; flex: 1; min-height: 240px; background: var(--video-bg); overflow: hidden; border-radius: 0 0 var(--radius) var(--radius); }
+.cam .vid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.vid-empty { position: absolute; inset: 0; margin: 0; padding: 12px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--video-fg); font-size: 14px; }
